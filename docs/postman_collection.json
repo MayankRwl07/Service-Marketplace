@@ -1,0 +1,267 @@
+{
+  "info": {
+    "name": "ServiceHub API",
+    "description": "Full API collection for the multi-merchant service marketplace (ServiceHub). Set the `baseUrl` and `accessToken` collection variables before running requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "serviceId", "value": "" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Customer\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"customer\",\n  \"phone\": \"555-0100\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jane@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/profile"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/refresh" }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"jane@example.com\"\n}" }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/reset-password",
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"<token-from-email>\",\n  \"password\": \"newPassword123\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Services (Public + Merchant)",
+      "item": [
+        { "name": "Get All Services", "request": { "method": "GET", "url": "{{baseUrl}}/services?keyword=cleaning&category=Home Cleaning&sort=-rating&page=1&limit=12" } },
+        { "name": "Get Service By ID", "request": { "method": "GET", "url": "{{baseUrl}}/services/{{serviceId}}" } },
+        {
+          "name": "Create Service (merchant, multipart)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/services",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Deep Home Cleaning", "type": "text" },
+                { "key": "description", "value": "Top-to-bottom cleaning", "type": "text" },
+                { "key": "price", "value": "49.99", "type": "text" },
+                { "key": "duration", "value": "120", "type": "text" },
+                { "key": "category", "value": "Home Cleaning", "type": "text" },
+                { "key": "images", "type": "file" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Service (merchant, multipart)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/services/{{serviceId}}",
+            "body": { "mode": "formdata", "formdata": [{ "key": "price", "value": "44.99", "type": "text" }] }
+          }
+        },
+        {
+          "name": "Delete Service (merchant)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/services/{{serviceId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Merchant",
+      "item": [
+        {
+          "name": "Get Merchant Profile",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/merchant/profile" }
+        },
+        {
+          "name": "Create/Update Merchant Profile (multipart)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/merchant/profile",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "businessName", "value": "Sam Home Services", "type": "text" },
+                { "key": "description", "value": "Reliable local services", "type": "text" },
+                { "key": "category", "value": "Home Cleaning", "type": "text" },
+                { "key": "city", "value": "Surat", "type": "text" },
+                { "key": "state", "value": "Gujarat", "type": "text" },
+                { "key": "images", "type": "file" }
+              ]
+            }
+          }
+        },
+        { "name": "Get Merchant Services", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/merchant/services" } },
+        { "name": "Get Merchant Orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/merchant/orders" } },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/merchant/orders/{{orderId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"confirmed\"\n}" }
+          }
+        },
+        {
+          "name": "Update Availability",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/merchant/availability",
+            "body": { "mode": "raw", "raw": "{\n  \"availability\": true\n}" }
+          }
+        },
+        { "name": "Get Merchant Analytics", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/merchant/analytics" } }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"bookingDate\": \"2026-08-01T10:00:00.000Z\",\n  \"address\": \"123 Main St, Surat, Gujarat\",\n  \"notes\": \"Ring the doorbell twice\"\n}"
+            }
+          }
+        },
+        { "name": "Get My Orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/orders" } },
+        { "name": "Get Order By ID", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/orders/{{orderId}}" } },
+        { "name": "Cancel Order", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/orders/{{orderId}}/cancel" } }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "Create Review",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/reviews",
+            "body": { "mode": "raw", "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"rating\": 5,\n  \"comment\": \"Excellent service, very punctual!\"\n}" }
+          }
+        },
+        { "name": "Get Service Reviews", "request": { "method": "GET", "url": "{{baseUrl}}/reviews/{{serviceId}}" } }
+      ]
+    },
+    {
+      "name": "Payment",
+      "item": [
+        {
+          "name": "Create Checkout Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/payment/create-checkout-session",
+            "body": { "mode": "raw", "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}" }
+          }
+        },
+        {
+          "name": "Stripe Webhook (Stripe-invoked only)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Stripe-Signature", "value": "<provided-by-stripe-cli>" }],
+            "url": "{{baseUrl}}/payment/webhook",
+            "description": "Not meant to be called manually — triggered by Stripe. Use `stripe listen --forward-to localhost:5000/api/payment/webhook` for local testing."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        { "name": "Dashboard Analytics", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/admin/analytics" } },
+        { "name": "Get All Users", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/admin/users?role=customer" } },
+        { "name": "Delete User", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/admin/users/:id" } },
+        { "name": "Get All Merchants", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/admin/merchants" } },
+        {
+          "name": "Approve Merchant",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/admin/merchants/:id/approve",
+            "body": { "mode": "raw", "raw": "{\n  \"isApproved\": true\n}" }
+          }
+        },
+        { "name": "Get All Orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/admin/orders" } },
+        { "name": "Delete Review", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/admin/reviews/:id" } },
+        { "name": "Get Categories", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/admin/categories" } },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/admin/categories",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Pest Control\",\n  \"icon\": \"bug\"\n}" }
+          }
+        },
+        { "name": "Delete Category", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/admin/categories/:id" } }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [{ "name": "API Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } }]
+    }
+  ]
+}

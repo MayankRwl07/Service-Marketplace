@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Env files
+.env
+!.env.example
+
+# Build output
+client/dist/
+server/uploads/tmp/*
+!server/uploads/tmp/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store

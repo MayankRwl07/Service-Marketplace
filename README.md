@@ -42,11 +42,26 @@ service-marketplace/
 
 ## Getting Started
 
+### 0. Clone the repository
+
+```bash
+git clone https://github.com/MayankRwl07/Service-Marketplace.git
+cd Service-Marketplace
+```
+
 ### Prerequisites
 - Node.js 18+
-- A MongoDB Atlas connection string (or local MongoDB)
-- A Stripe test-mode account (for payments)
-- A Cloudinary account (for image uploads)
+- MongoDB — either option works:
+  - **Local via Docker (recommended for dev, no signup required):**
+    ```bash
+    docker run -d --name mongodb -p 27017:27017 mongo:latest
+    ```
+    Then use `MONGO_URI=mongodb://localhost:27017/service-marketplace`
+  - **MongoDB Atlas (cloud, needed for deployment):** create a free/Flex cluster at
+    [mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas) and use the connection
+    string it gives you
+- A Stripe test-mode account (for payments) — [dashboard.stripe.com/register](https://dashboard.stripe.com/register)
+- A Cloudinary account (for image uploads) — [cloudinary.com](https://cloudinary.com/users/register/free)
 - An SMTP account, e.g. a Gmail App Password (for emails)
 
 ### 1. Backend setup
@@ -91,7 +106,7 @@ See `server/.env.example` and `client/.env.example` for the full list. Key varia
 
 | Variable | Description |
 |---|---|
-| `MONGO_URI` | MongoDB Atlas connection string |
+| `MONGO_URI` | MongoDB connection string (local Docker or Atlas) |
 | `JWT_SECRET` / `JWT_REFRESH_SECRET` | Signing secrets for access/refresh tokens |
 | `CLOUDINARY_*` | Cloudinary credentials for image uploads |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Stripe test-mode keys |
@@ -133,7 +148,8 @@ See `docs/er-diagram.md` for the full Mermaid entity-relationship diagram.
 1. Push the `server/` folder to a Git repository.
 2. Create a new **Web Service** on Render, pointing at that repo/folder.
 3. Build command: `npm install`. Start command: `npm start`.
-4. Add all variables from `server/.env.example` in Render's Environment tab.
+4. Add all variables from `server/.env.example` in Render's Environment tab. Use a
+   MongoDB Atlas connection string here (Docker Mongo only exists on your local machine).
 5. Set `CLIENT_URL` to your deployed Vercel frontend URL.
 6. Add the Render URL + `/api/payment/webhook` as a Stripe webhook endpoint, and copy the
    signing secret into `STRIPE_WEBHOOK_SECRET`.
@@ -150,6 +166,8 @@ See `docs/er-diagram.md` for the full Mermaid entity-relationship diagram.
 - Helmet, CORS allow-list, rate limiting, Mongo query sanitization, and XSS input
   cleaning are all applied globally in `server/app.js`.
 - Stripe webhook signatures are verified using the raw request body.
+- `.env` files are excluded via `.gitignore` — only `.env.example` templates are
+  committed. Never commit real credentials.
 
 ## Notes on Scope
 
